@@ -25,7 +25,25 @@ NeuralMind solves this by implementing a **4-layer progressive disclosure archit
 | [API Reference](API-Reference.md) | Python API documentation with examples |
 | [Architecture](Architecture.md) | Deep dive into the 4-layer system |
 | [Integration Guide](Integration-Guide.md) | MCP, graphify, and tool integrations |
+| [**Token-Compression-Hooks**](Token-Compression-Hooks.md) | **v0.2.0** — PostToolUse hooks for Read/Bash/Grep |
+| [**Skeleton-View**](Skeleton-View.md) | **v0.2.0** — Graph-backed compact file view |
+| [**Migrating-from-Pith**](Migrating-from-Pith.md) | **v0.2.0** — Drop-in replacement for Pith users |
 | [Troubleshooting](Troubleshooting.md) | Common issues and solutions |
+
+## ⚡ New in v0.2.0: Two-Phase Optimization
+
+NeuralMind now optimizes both **phases** of Claude Code token cost:
+
+- **Phase 1 — Retrieval** (existing): `wakeup`, `query`, `search`, `skeleton` — decide what to fetch
+- **Phase 2 — Consumption** (new): PostToolUse hooks compress Read/Bash/Grep output before Claude sees it
+
+```bash
+# NEW in v0.2.0
+neuralmind skeleton tools/voiceover.py     # 30x cheaper than reading source
+neuralmind install-hooks .                 # auto-compress tool outputs
+```
+
+See [[Token-Compression-Hooks]] and [[Skeleton-View]] for details.
 
 ## Key Features
 
