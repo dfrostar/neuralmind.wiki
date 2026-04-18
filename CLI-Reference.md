@@ -122,6 +122,7 @@ neuralmind query <project_path> "<question>" [OPTIONS]
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--json` | False | Output results as JSON |
+| `--profile` | `default` | Set performance profile: `tight`, `default`, or `generous`.        |
 | `--verbose` | False | Include detailed layer breakdown |
 
 #### Output
