@@ -13,6 +13,9 @@ Complete command-line interface documentation for NeuralMind.
   - [search](#search)
   - [benchmark](#benchmark)
   - [stats](#stats)
+  - [skeleton](#skeleton) *(v0.2.0)*
+  - [install-hooks](#install-hooks) *(v0.2.0)*
+  - [init-hook](#init-hook)
 - [Exit Codes](#exit-codes)
 - [Environment Variables](#environment-variables)
 - [Examples](#examples)
@@ -544,8 +547,106 @@ neuralmind query ~/projects/myapp "Explain the auth system" > auth_context.md
 
 ---
 
+## skeleton *(v0.2.0)*
+
+Return a compact graph-backed view of a file — functions, rationales, call graph, cross-file edges.
+
+### Synopsis
+
+```bash
+neuralmind skeleton <file_path> [--project-path PATH] [--json]
+```
+
+### Arguments
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `file_path` | string | *(required)* | File to skeleton (absolute or project-relative) |
+| `--project-path` | string | `.` | Project root (where graphify-out/ lives) |
+| `--json` / `-j` | flag | false | Output as JSON |
+
+### Example
+
+```bash
+$ neuralmind skeleton tools/voiceover.py
+# tools/voiceover.py  (community 4, 10 functions)
+
+## Functions
+L63   parse_args()
+L186  read_script()                     — Read script from file or stdin.
+...
+```
+
+Measured: 30× compression on a 13,000-token file. See [[Skeleton-View]].
+
+---
+
+## install-hooks *(v0.2.0)*
+
+Install or remove Claude Code PostToolUse compression hooks.
+
+### Synopsis
+
+```bash
+neuralmind install-hooks [project_path] [--global] [--uninstall]
+```
+
+### Arguments
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `project_path` | string | `.` | Target project (ignored if `--global`) |
+| `--global` | flag | false | Install into `~/.claude/settings.json` (all projects) |
+| `--uninstall` | flag | false | Remove neuralmind hooks only (preserves other hooks) |
+
+### Behavior
+
+- **Project install** (default): writes `<project>/.claude/settings.json`, hooks active only when Claude Code opens that project
+- **Global install** (`--global`): writes `~/.claude/settings.json`, hooks active in **all** projects (mirrors Pith)
+- **Idempotent**: re-running doesn't duplicate hooks
+- **Non-destructive**: preserves existing hooks from other tools (Prettier, Black, pre-commit, etc.)
+
+### Example
+
+```bash
+# Project install
+cd my-project
+neuralmind install-hooks .
+
+# Global install (all projects)
+neuralmind install-hooks --global
+
+# Uninstall
+neuralmind install-hooks --uninstall
+neuralmind install-hooks --global --uninstall
+```
+
+See [[Token-Compression-Hooks]] for what each hook does.
+
+### Bypass
+
+Set `NEURALMIND_BYPASS=1` in the environment to disable compression temporarily without uninstalling.
+
+---
+
+## init-hook
+
+Install a git post-commit hook that rebuilds the NeuralMind index automatically after every commit.
+
+### Synopsis
+
+```bash
+neuralmind init-hook [project_path]
+```
+
+Idempotent. Preserves other hooks via sentinel comments (`# neuralmind-hook-start` ... `# neuralmind-hook-end`).
+
+---
+
 ## See Also
 
 - [API Reference](API-Reference.md) - Python API documentation
 - [Architecture](Architecture.md) - System design details
 - [Integration Guide](Integration-Guide.md) - MCP and tool integrations
+- [Token-Compression-Hooks](Token-Compression-Hooks.md) - PostToolUse compression details
+- [Skeleton-View](Skeleton-View.md) - What's in a skeleton
