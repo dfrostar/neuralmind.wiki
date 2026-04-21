@@ -1,104 +1,102 @@
-# Welcome to NeuralMind Wiki
+# 🧠 NeuralMind Wiki
 
-<div align="center">
+**Reduce Claude, GPT, and Gemini token costs 40–70× on code questions.** Local semantic codebase index + MCP server + PostToolUse compression hooks for Claude Code, Cursor, Cline, Continue, and any LLM.
 
-🧠 **Adaptive Neural Knowledge System for AI Code Understanding**
-
-*Achieve 40-70x token reduction when working with AI coding assistants*
-
-</div>
-
----
-
-## What is NeuralMind?
-
-NeuralMind is a Python library that creates intelligent, query-aware context from your codebase knowledge graphs. When working with AI coding assistants like Claude, GPT-4, or Cursor, context window limits are a fundamental challenge. Loading an entire codebase consumes 50,000+ tokens, leaving little room for meaningful conversation.
-
-NeuralMind solves this by implementing a **4-layer progressive disclosure architecture** that loads only what's relevant to your query—achieving massive token savings while maintaining deep understanding of your code.
+Welcome — this wiki is the in-depth reference. For the fastest orientation, use the two pages at the top of Quick Links.
 
 ## Quick Links
 
-| Page | Description |
-|------|-------------|
-| [Installation](Installation.md) | Detailed setup instructions for all platforms |
-| [CLI Reference](CLI-Reference.md) | Complete command-line interface documentation |
-| [API Reference](API-Reference.md) | Python API documentation with examples |
-| [Architecture](Architecture.md) | Deep dive into the 4-layer system |
-| [Integration Guide](Integration-Guide.md) | MCP, graphify, and tool integrations |
-| [**Token-Compression-Hooks**](Token-Compression-Hooks.md) | **v0.2.0** — PostToolUse hooks for Read/Bash/Grep |
-| [**Skeleton-View**](Skeleton-View.md) | **v0.2.0** — Graph-backed compact file view |
-| [**Migrating-from-Pith**](Migrating-from-Pith.md) | **v0.2.0** — Drop-in replacement for Pith users |
-| [Troubleshooting](Troubleshooting.md) | Common issues and solutions |
+### Start here
 
-## ⚡ New in v0.2.0: Two-Phase Optimization
+| Page | When to read it |
+|------|-----------------|
+| **[Setup Guide](Setup-Guide)** | First-time setup for Claude Code, Cursor, Claude Desktop, or any MCP client |
+| **[Use Cases](Use-Cases)** | Step-by-step walkthroughs by persona: Claude Code user, cost optimization, any-LLM, offline/regulated, growing monorepo |
+| **[Comparisons](Comparisons)** | Honest "NeuralMind vs X" pages: Cursor, Copilot, Cody, Aider, Claude Projects, LangChain, long context, prompt caching, RAG, tree-sitter |
 
-NeuralMind now optimizes both **phases** of Claude Code token cost:
+### Reference
 
-- **Phase 1 — Retrieval** (existing): `wakeup`, `query`, `search`, `skeleton` — decide what to fetch
-- **Phase 2 — Consumption** (new): PostToolUse hooks compress Read/Bash/Grep output before Claude sees it
+| Page | Contents |
+|------|----------|
+| [Installation](Installation) | Install from PyPI; optional `[mcp]` extras |
+| [Usage Guide](Usage-Guide) | End-to-end examples for every command |
+| [CLI Reference](CLI-Reference) | All CLI commands, flags, and output shapes |
+| [API Reference](API-Reference) | Python API (`NeuralMind`, `ContextResult`, `TokenBudget`) |
+| [Architecture](Architecture) | How the 4-layer progressive disclosure system works |
+| [Integration Guide](Integration-Guide) | MCP, CI/CD, VS Code, JetBrains, any-LLM piping |
+| [Learning Guide](Learning-Guide) | Opt-in memory + cooccurrence-based reranking (v0.3.2+) |
+| [Brain-Like Learning](../blob/main/docs/brain_like_learning.md) | Design rationale for the learning system |
+| [Troubleshooting](Troubleshooting) | Common issues and fixes |
 
-```bash
-# NEW in v0.2.0
-neuralmind skeleton tools/voiceover.py     # 30x cheaper than reading source
-neuralmind install-hooks .                 # auto-compress tool outputs
+## What is NeuralMind?
+
+A two-phase token optimizer for AI coding agents.
+
+- **Phase 1 — Retrieval.** A 4-layer progressive-disclosure index surfaces ~800 tokens of structured context for any code question, instead of loading 50,000+ tokens of raw source.
+- **Phase 2 — Consumption.** PostToolUse hooks (Claude Code) compress `Read`, `Bash`, and `Grep` output **before the agent sees it** — typically 88–91% smaller.
+
+Combined effect: **5–10× total reduction** vs baseline agent usage, offline and model-agnostic.
+
+### The core problem
+
+```
+You: "How does authentication work in my codebase?"
+
+❌ Traditional: Load entire codebase → 50,000 tokens → $0.15-$3.75/query
+✅ NeuralMind: Smart context → ~800 tokens → $0.002-$0.06/query
 ```
 
-See [[Token-Compression-Hooks]] and [[Skeleton-View]] for details.
+### When do I reach for it?
 
-## Key Features
+Short answer: if any of these describe you, start with the [Use Cases](Use-Cases) page.
 
-### 🚀 Massive Token Reduction
-40-70x fewer tokens than loading full codebases. Turn 50,000+ token contexts into ~1,000 tokens.
+- My Claude Code session hits context limits mid-task
+- My monthly LLM bill is climbing
+- I start every session re-pasting project structure
+- The agent reads a 2,000-line file to answer one question
+- I want to query my codebase from ChatGPT / Gemini / a local model
+- I need AI coding help but code can't leave my machine
 
-### 📊 4-Layer Progressive Disclosure
-Intelligent layering system that loads context progressively:
-- **L0: Identity** (~100 tokens) - Project name, description
-- **L1: Summary** (~500 tokens) - Architecture overview
-- **L2: On-Demand** (~200-500 tokens) - Query-relevant modules
-- **L3: Search** (~200-500 tokens) - Semantic search results
-
-### 🔍 Semantic Search
-Find code entities by meaning, not just keywords. Powered by ChromaDB embeddings.
-
-### 🏘️ Community Awareness
-Understands logical code clusters and their relationships through graph-based analysis.
-
-### 🔌 MCP Integration
-Model Context Protocol server for seamless integration with Claude Desktop, Cursor, and other MCP-compatible tools.
-
-### ⚡ Incremental Updates
-Only re-embed changed nodes for fast rebuilds when your code changes.
+Full symptom-and-goal matrix in the main [README](../blob/main/README.md#-when-do-i-reach-for-neuralmind).
 
 ## Quick Start
 
 ```bash
-# Install NeuralMind
-pip install neuralmind
+# Install
+pip install neuralmind graphifyy
 
-# Generate knowledge graph (requires graphify)
-pip install graphifyy
-graphify update /path/to/project
+# Setup
+cd your-project
+graphify update .
+neuralmind build .
 
-# Build neural index
-neuralmind build /path/to/project
-
-# Query your codebase
-neuralmind query /path/to/project "How does authentication work?"
+# Use
+neuralmind wakeup .
+neuralmind query . "How does authentication work?"
+neuralmind skeleton src/auth/handlers.py
 ```
 
-## Benchmarks
+Claude Code users, add the PostToolUse compression hooks:
 
-| Project | Nodes | Communities | Avg Tokens | Reduction |
-|---------|-------|-------------|------------|------------|
-| cmmc20 | 241 | 93 | 765 | **65.6x** |
-| mempalace | 1,626 | 34 | 1,089 | **46.0x** |
+```bash
+neuralmind install-hooks .
+neuralmind init-hook .        # auto-rebuild on every git commit (optional)
+```
 
-## Getting Help
+## Compare to alternatives
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/dfrostar/neuralmind/issues)
-- **Discussions**: [Ask questions and share ideas](https://github.com/dfrostar/neuralmind/discussions)
-- **Contributing**: See our [Contributing Guide](https://github.com/dfrostar/neuralmind/blob/main/CONTRIBUTING.md)
+| Compared against | Short verdict |
+|---|---|
+| [Cursor `@codebase`](Comparisons#cursor-codebase) | Works only in Cursor; NeuralMind works anywhere |
+| [GitHub Copilot](Comparisons#github-copilot) | Copilot is hosted completions; NeuralMind is local context |
+| [Claude Projects](Comparisons#claude-projects) | Projects reload all files every turn; NeuralMind retrieves only what the query needs |
+| [Long context windows](Comparisons#long-context) | Possible ≠ cheap — NeuralMind drops per-query cost ~60× |
+| [Prompt caching](Comparisons#prompt-caching) | Caching amortizes big prompts; NeuralMind makes them small |
 
-## License
+Full list: [Comparisons](Comparisons).
 
-NeuralMind is released under the MIT License. See [LICENSE](https://github.com/dfrostar/neuralmind/blob/main/LICENSE) for details.
+## Support
+
+- [GitHub Issues](https://github.com/dfrostar/neuralmind/issues) — bug reports, feature requests
+- [GitHub Discussions](https://github.com/dfrostar/neuralmind/discussions) — questions and ideas
+- [Main README](../blob/main/README.md) — always the most current overview

@@ -2,6 +2,8 @@
 
 This guide covers all installation methods for NeuralMind, including system requirements, dependencies, and platform-specific instructions.
 
+NeuralMind is a local, offline Python package — no SaaS, no accounts, no outbound calls. Once installed, it works from the CLI, via its MCP server, and (for Claude Code) as a PostToolUse compression layer. See the [Setup Guide](Setup-Guide) for post-install configuration or [Use Cases](Use-Cases) to pick a workflow first.
+
 ## Table of Contents
 
 - [System Requirements](#system-requirements)
@@ -137,6 +139,7 @@ pre-commit install
 |---------|---------|----------|
 | chromadb | ≥0.4.0 | Vector database for embeddings |
 | pyyaml | ≥6.0 | Configuration file parsing |
+| toml | ≥0.10 | TOML configuration file support |
 
 ### Optional Dependencies
 
@@ -283,8 +286,8 @@ neuralmind wakeup .
 # Linux/macOS
 export PATH="$HOME/.local/bin:$PATH"
 
-# Or use python -m
-python -m neuralmind --help
+# Then retry
+neuralmind --help
 ```
 
 #### "No module named 'chromadb'"
