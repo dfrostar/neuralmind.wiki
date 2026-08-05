@@ -539,7 +539,7 @@ python -m evals.public.run
 ```
 
 The run is **deterministic** — synapse injection is **OFF** (session-dependent
-learning can't be a fixed, reproducible public number; its **+11.7pt** lift is
+learning can't be a fixed, reproducible public number; its **+6.1pt** lift is
 measured separately by the synapse A/B eval, `tests/benchmark/run.py` Phase 2).
 This reuses the same `NEURALMIND_SYNAPSE_INJECT=0` toggle documented in the
 [Environment Variables](#environment-variables) table. Re-running matches the
@@ -1613,7 +1613,7 @@ neuralmind serve [project_path] [--port PORT] [--no-browser] [--editor EDITOR] [
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--port` | `8765` | TCP port to bind to |
+| `--port` | `8787` | TCP port to bind to |
 | `--no-browser` | off | Don't auto-open a browser tab on startup |
 | `--editor` | `$EDITOR` | Editor command used by the "Open in editor" button — `code`, `code -n`, `cursor`, `vim`, `subl`, `idea`, etc. |
 | `--no-auth` | off | Disable the per-session auth token. Only use on a trusted host. |
